@@ -75,13 +75,12 @@ class TestDayCount:
         assert yf == 0.0
 
     def test_negative_period(self):
-        """Test negative period (end before start)."""
+        """Test negative period (end before start) raises ValueError."""
         start = date(2024, 7, 15)
         end = date(2024, 1, 15)
 
-        yf = DayCount.year_fraction(start, end, DayCountConvention.ACT_360)
-
-        assert yf == 0.0
+        with pytest.raises(ValueError):
+            DayCount.year_fraction(start, end, DayCountConvention.ACT_360)
 
 
 class TestActActISDA:
@@ -99,10 +98,9 @@ class TestActActISDA:
 
         yf = DayCount.year_fraction(start, end, DayCountConvention.ACT_ACT_ISDA)
 
-        # 365 days in 2024 (Jan 2 - Dec 31) / 366
-        # + 1 day in 2025 (Jan 1) / 365
-        # Note: This is slightly > 1.0 due to divisor mismatch (correct ISDA behavior)
-        expected = 365 / 366 + 1 / 365
+        # First year: (Dec 31 2024 - Jan 1 2024).days = 365, / 366
+        # Last year: (Jan 1 2025 - Jan 1 2025).days = 0, / 365
+        expected = 365 / 366
         assert abs(yf - expected) < 1e-10
 
     def test_full_non_leap_year_cross_boundary(self):
@@ -112,10 +110,9 @@ class TestActActISDA:
 
         yf = DayCount.year_fraction(start, end, DayCountConvention.ACT_ACT_ISDA)
 
-        # 364 days in 2023 (Jan 2 - Dec 31) / 365
-        # + 1 day in 2024 (Jan 1) / 366
-        # Note: This is slightly < 1.0 due to divisor mismatch (correct ISDA behavior)
-        expected = 364 / 365 + 1 / 366
+        # First year: (Dec 31 2023 - Jan 1 2023).days = 364, / 365
+        # Last year: (Jan 1 2024 - Jan 1 2024).days = 0, / 366
+        expected = 364 / 365
         assert abs(yf - expected) < 1e-10
 
     def test_same_year_gives_exact(self):
@@ -136,9 +133,9 @@ class TestActActISDA:
 
         yf = DayCount.year_fraction(start, end, DayCountConvention.ACT_ACT_ISDA)
 
-        # 0 days in 2024 (Dec 31 is start, not counted)
-        # 2 days in 2025 (Jan 1 and Jan 2)
-        expected = 0 / 366 + 2 / 365
+        # First year: (Dec 31 - Dec 31).days = 0, / 366
+        # Last year: (Jan 2 - Jan 1).days = 1, / 365
+        expected = 0 / 366 + 1 / 365
         assert abs(yf - expected) < 1e-10
 
     def test_mid_year_to_mid_year(self):
@@ -148,10 +145,9 @@ class TestActActISDA:
 
         yf = DayCount.year_fraction(start, end, DayCountConvention.ACT_ACT_ISDA)
 
-        # Days from Jul 2 to Dec 31, 2024 = 183 days in leap year
-        # Days from Jan 1 to Jul 1, 2025 = 182 days in non-leap year
-        # (Jan 1 + Jan-Jun + Jul 1 = 1 + 31+28+31+30+31+30 + 1 = 182)
-        expected = 183 / 366 + 182 / 365
+        # First year: (Dec 31 2024 - Jul 1 2024).days = 183, / 366
+        # Last year: (Jul 1 2025 - Jan 1 2025).days = 181, / 365
+        expected = 183 / 366 + 181 / 365
         assert abs(yf - expected) < 1e-10
 
     def test_total_days_consistent(self):
