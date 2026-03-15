@@ -210,7 +210,7 @@ class DescriptiveStatsCalculator:
         result = {}
 
         mean = np.mean(data)
-        std = np.std(data, ddof=1)
+        std = np.std(data, ddof=0)  # population std to match population central moments
 
         for k in range(1, order + 1):
             if central:

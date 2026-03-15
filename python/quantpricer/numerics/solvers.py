@@ -943,15 +943,12 @@ class ITPSolver(BaseSolver):
                 )
 
         root = (a + b) / 2
-        error_msg = abs(b - a)
-        if iter_limited:
-            error_msg = f"max_iter ({self.max_iter}) limits accuracy; need {n_max} iterations for tolerance"
         return SolverResult(
             root=root,
             converged=False,
             iterations=actual_max,
             function_calls=n_calls,
-            error=error_msg,
+            error=abs(b - a),
         )
 
 

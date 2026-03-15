@@ -100,8 +100,7 @@ class ControlVariateVR:
         elif self.control_type == "forward":
             return self._apply_forward_control(payoffs, paths)
         else:
-            # Unknown control type, return unchanged
-            return payoffs, 1.0
+            raise ValueError(f"Unknown control_type: {self.control_type}")
 
     def _apply_delta_control(
         self,

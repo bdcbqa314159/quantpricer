@@ -845,17 +845,11 @@ class RichardsonExtrapolation(BaseDifferentiator):
         R = [[0.0] * n for _ in range(n)]
 
         # First column: direct estimates at h, h/2, h/4, ...
-        # Reuse base differentiator by temporarily modifying its step size
-        # to avoid creating new instances (performance optimization)
-        original_h = getattr(self.base, 'h', None)
+        # Create local differentiator instances to avoid mutating shared state
         for i in range(n):
             step = h / (2 ** i)
-            self.base.h = step
-            R[i][0] = self.base.derivative(func, x, order)
-
-        # Restore original step size
-        if original_h is not None:
-            self.base.h = original_h
+            local_diff = type(self.base)(h=step)
+            R[i][0] = local_diff.derivative(func, x, order)
 
         # Fill in Richardson table
         for j in range(1, n):

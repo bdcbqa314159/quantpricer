@@ -170,6 +170,15 @@ class FiniteDifferenceSolver1D:
 
         where x = ln(S), μ = r - q - ½σ²
         """
+        if spot <= 0:
+            raise ValueError(f"spot must be positive, got {spot}")
+        if strike <= 0:
+            raise ValueError(f"strike must be positive, got {strike}")
+        if maturity <= 0:
+            raise ValueError(f"maturity must be positive, got {maturity}")
+        if volatility < 0:
+            raise ValueError(f"volatility must be non-negative, got {volatility}")
+
         # Create grid in log-space
         grid = create_grid_for_option(
             spot=spot,

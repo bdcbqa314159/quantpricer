@@ -256,7 +256,7 @@ class AdaptiveMCEngine:
         all_payoffs = []
         total_paths = 0
         converged = False
-
+        rel_error = float('inf')
         while total_paths < max_paths:
             # Generate batch
             paths = path_generator.generate(
@@ -342,7 +342,7 @@ class AdaptiveMCEngine:
         all_payoffs = []
         total_paths = 0
         converged = False
-
+        rel_error = float('inf')
         while total_paths < max_paths:
             terminals = path_generator.generate_terminal(
                 T=T,
