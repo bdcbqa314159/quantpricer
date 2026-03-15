@@ -149,6 +149,9 @@ class MonotoneCubicInterpolator(Interpolator):
         self._x = np.array(x, dtype=float)
         self._y = np.array(y, dtype=float)
 
+        if not np.all(np.diff(self._x) > 0):
+            raise ValueError("x values must be strictly increasing")
+
         # Compute secants and apply Hyman filter
         self._slopes = self._compute_monotone_slopes()
 

@@ -514,10 +514,9 @@ class CreditCurve(Curve):
         """
         shift = basis_points / 10000.0
 
-        # Compute hazard rates, shift them, recompute survival probs
+        # Compute average hazard rates, shift them, recompute survival probs.
+        # Note: shift is applied to average hazard rates, not piecewise instantaneous rates.
         new_survival_probs = []
-        cumulative_hazard = 0.0
-        prev_t = 0.0
 
         for t, s in zip(self._times, self._survival_probs):
             if t <= 0:
