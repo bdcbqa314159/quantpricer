@@ -291,6 +291,9 @@ class ForwardCurveCostOfCarry:
 
         Computes b such that F(T_avg) ≈ S * exp(b * T_avg) where T_avg
         is the average time in the forward curve.
+
+        Note: risk_free_rate is accepted for protocol compatibility but
+        not used — drift is derived entirely from the forward curve.
         """
         import math
 

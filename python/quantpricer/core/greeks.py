@@ -139,6 +139,13 @@ class CrossGammaMatrix:
     def __rmul__(self, scalar: float) -> "CrossGammaMatrix":
         return self.__mul__(scalar)
 
+    def __len__(self) -> int:
+        return len(self._gammas)
+
+    def as_dict(self) -> Dict[Tuple[str, str], float]:
+        """Return a copy of the internal gammas dictionary."""
+        return dict(self._gammas)
+
     def __repr__(self) -> str:
         if not self._gammas:
             return "CrossGammaMatrix(empty)"
@@ -194,7 +201,7 @@ class Greeks(ReprMixin):
     @property
     def has_cross_gammas(self) -> bool:
         """Check if cross-gammas are available."""
-        return self.cross_gammas is not None and len(self.cross_gammas._gammas) > 0
+        return self.cross_gammas is not None and len(self.cross_gammas) > 0
 
     def as_dict(self) -> dict:
         """Convert to dictionary, excluding None values."""
@@ -215,7 +222,7 @@ class Greeks(ReprMixin):
             result["speed"] = self.speed
         if self.cross_gammas is not None:
             result["cross_gammas"] = {
-                f"{a1}/{a2}": v for (a1, a2), v in self.cross_gammas._gammas.items()
+                f"{a1}/{a2}": v for (a1, a2), v in self.cross_gammas.as_dict().items()
             }
         return result
 
@@ -459,6 +466,8 @@ def aggregate_greeks(
 
     if weights is None:
         weights = [1.0] * len(greeks_list)
+    elif len(weights) != len(greeks_list):
+        raise ValueError(f"weights length ({len(weights)}) != greeks_list length ({len(greeks_list)})")
 
     result = Greeks.zero()
     for greeks, weight in zip(greeks_list, weights):
@@ -543,7 +552,7 @@ def cross_gamma_pnl(
         >>> pnl = cross_gamma_pnl(cg, changes)
     """
     total_pnl = 0.0
-    for (asset1, asset2), gamma_value in cross_gammas._gammas.items():
+    for (asset1, asset2), gamma_value in cross_gammas.as_dict().items():
         ds1 = price_changes.get(asset1, 0.0)
         ds2 = price_changes.get(asset2, 0.0)
         # Cross-gamma contributes: cross_gamma * dS1 * dS2

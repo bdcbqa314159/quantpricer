@@ -179,48 +179,20 @@ class Schedule:
             ...     include_principal=True,
             ... )
         """
-        from quantpricer.core.cashflow import (
-            CashflowSchedule,
-            CashflowType,
-            UnifiedCashflow,
-        )
+        from quantpricer.core.cashflow import CashflowSchedule, CashflowType
 
         if cashflow_type is None:
             cashflow_type = CashflowType.COUPON
 
-        cashflows = []
-
-        for i, period in enumerate(self.periods):
-            # Calculate coupon amount: notional * rate * accrual_fraction
-            accrual_fraction = period.days / 365.0  # Simplified; use day_count for precision
-            coupon_amount = notional * rate * accrual_fraction
-
-            cf = period.to_unified_cashflow(
-                amount=coupon_amount,
-                cashflow_type=cashflow_type,
-                currency=currency,
-                rate=rate,
-                period=i,
-                day_count=day_count,
-            )
-            cashflows.append(cf)
-
-        # Add principal redemption at maturity if requested
-        if include_principal and self.periods:
-            last_period = self.periods[-1]
-            principal_cf = UnifiedCashflow(
-                payment_date=last_period.payment_date,
-                amount=notional,
-                cashflow_type=CashflowType.PRINCIPAL,
-                currency=currency,
-                period=len(self.periods) - 1,
-            )
-            cashflows.append(principal_cf)
-
-        return CashflowSchedule(
-            cashflows=cashflows,
-            instrument_id=instrument_id,
+        return CashflowSchedule.from_schedule(
+            schedule=self,
+            notional=notional,
+            rate=rate,
+            cashflow_type=cashflow_type,
             currency=currency,
+            day_count=day_count,
+            include_principal=include_principal,
+            instrument_id=instrument_id,
         )
 
 
@@ -382,7 +354,6 @@ class ScheduleGenerator:
     @staticmethod
     def _is_end_of_month(d: date) -> bool:
         """Check if date is the last day of its month."""
-        next_month = d + relativedelta(months=1)
         return (d + timedelta(days=1)).month != d.month
 
     @staticmethod

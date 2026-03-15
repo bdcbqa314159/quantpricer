@@ -64,8 +64,10 @@ class DayCount:
             ...     DayCountConvention.BUS_252, calendar=cal
             ... )
         """
-        if start_date >= end_date:
+        if start_date == end_date:
             return 0.0
+        if start_date > end_date:
+            raise ValueError(f"start_date ({start_date}) > end_date ({end_date})")
 
         calculator = _DAY_COUNT_CALCULATORS.get(convention)
         if calculator is None:
@@ -134,11 +136,10 @@ def _act_act_isda(start_date: date, end_date: date) -> float:
     for year in range(start_date.year + 1, end_date.year):
         year_fraction += 1.0
 
-    # Last year (partial): days from Jan 1 (inclusive) to end_date (inclusive)
-    # Need to add 1 since (end_date - Jan 1).days excludes Jan 1
+    # Last year (partial): days from Jan 1 (exclusive) to end_date (inclusive)
     if end_date.year > start_date.year:
         year_start = date(end_date.year, 1, 1)
-        days_last = (end_date - year_start).days + 1
+        days_last = (end_date - year_start).days
         divisor_last = 366.0 if isleap(end_date.year) else 365.0
         year_fraction += days_last / divisor_last
 

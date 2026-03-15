@@ -322,7 +322,7 @@ class UnifiedCashflow:
             "scenario",
         ]:
             val = getattr(self, attr)
-            if val is not None and val != False:
+            if val is not None and val is not False:
                 if isinstance(val, date):
                     result[attr] = val.isoformat()
                 else:
@@ -633,11 +633,11 @@ class CashflowSchedule:
                     accrual_end=cf.accrual_end,
                     accrual_days=cf.accrual_days,
                     day_count=cf.day_count,
-                    balance_before=cf.balance_before * fx_rate if cf.balance_before else None,
-                    balance_after=cf.balance_after * fx_rate if cf.balance_after else None,
-                    principal_component=cf.principal_component * fx_rate if cf.principal_component else None,
-                    interest_component=cf.interest_component * fx_rate if cf.interest_component else None,
-                    fee_component=cf.fee_component * fx_rate if cf.fee_component else None,
+                    balance_before=cf.balance_before * fx_rate if cf.balance_before is not None else None,
+                    balance_after=cf.balance_after * fx_rate if cf.balance_after is not None else None,
+                    principal_component=cf.principal_component * fx_rate if cf.principal_component is not None else None,
+                    interest_component=cf.interest_component * fx_rate if cf.interest_component is not None else None,
+                    fee_component=cf.fee_component * fx_rate if cf.fee_component is not None else None,
                     rate=cf.rate,
                     discount_factor=cf.discount_factor,
                     survival_probability=cf.survival_probability,
