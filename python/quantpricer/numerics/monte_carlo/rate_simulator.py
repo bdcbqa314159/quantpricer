@@ -104,7 +104,7 @@ class RateSimulator:
         paths = self.model.simulate_paths(T, dt, n_paths, seed)
 
         # Integrate rates for discount factor
-        integrated_rates = np.trapz(paths, dx=dt, axis=1)
+        integrated_rates = np.trapezoid(paths, dx=dt, axis=1)
         discount_factors = np.exp(-integrated_rates)
 
         price = np.mean(discount_factors)
@@ -150,7 +150,7 @@ class RateSimulator:
 
         # Discount to today (with bounds checking)
         idx_end = min(int(T_end / dt) + 1, paths.shape[1])
-        integrated_rates = np.trapz(paths[:, :idx_end], dx=dt, axis=1)
+        integrated_rates = np.trapezoid(paths[:, :idx_end], dx=dt, axis=1)
         discount_factors = np.exp(-integrated_rates)
 
         pv = payoffs * discount_factors
@@ -194,7 +194,7 @@ class RateSimulator:
 
         # Discount to today (with bounds checking)
         idx_end = min(int(T_end / dt) + 1, paths.shape[1])
-        integrated_rates = np.trapz(paths[:, :idx_end], dx=dt, axis=1)
+        integrated_rates = np.trapezoid(paths[:, :idx_end], dx=dt, axis=1)
         discount_factors = np.exp(-integrated_rates)
 
         pv = payoffs * discount_factors
@@ -336,7 +336,7 @@ class RateSimulationResult:
         if dt is None:
             dt = self.times[1] - self.times[0] if len(self.times) > 1 else 1/252
 
-        integrated = np.trapz(self.paths, dx=dt, axis=1)
+        integrated = np.trapezoid(self.paths, dx=dt, axis=1)
         return np.exp(-integrated)
 
     def expected_discount_factor(self, dt: Optional[float] = None) -> float:
