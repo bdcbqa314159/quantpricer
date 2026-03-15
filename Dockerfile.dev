@@ -1,0 +1,23 @@
+# QuantPricer Development Environment
+# Build: docker build -f Dockerfile.dev -t quantpricer-dev .
+# Run:   docker run -it -v $(pwd):/app quantpricer-dev
+FROM python:3.13-slim
+
+RUN apt-get update && apt-get install -y \
+    gcc g++ make cmake git vim curl \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -u 1000 -s /bin/bash devuser && \
+    mkdir -p /app && chown -R devuser:devuser /app
+
+WORKDIR /app
+
+RUN pip install --upgrade pip && pip install \
+    numpy>=1.21.0 scipy>=1.7.0 pandas>=1.3.0 python-dateutil>=2.8.0 \
+    pytest pytest-cov
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app/python
+CMD ["bash"]
